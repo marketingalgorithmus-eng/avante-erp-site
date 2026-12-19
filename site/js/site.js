@@ -1,3 +1,29 @@
+// Menu: a lista de recursos abre com clique ou mouse; no celular, o menu inteiro abre pelo botão
+const botaoMenu = document.querySelector('.menu-abrir'), menuTopo = document.getElementById('menu');
+if (menuTopo) {
+  const grupo = menuTopo.querySelector('.menu-grupo'), botaoLista = grupo.querySelector('button'), largo = matchMedia('(min-width: 1024px)');
+  const lista = v => botaoLista.setAttribute('aria-expanded', v);
+  const gaveta = v => { menuTopo.classList.toggle('aberto', v); botaoMenu.setAttribute('aria-expanded', v); botaoMenu.textContent = v ? 'Fechar' : 'Menu'; if (!v) lista(false); };
+  const fechar = () => { gaveta(false); lista(false); };
+  let espera, pelaPassagem = false;
+  botaoMenu.addEventListener('click', () => gaveta(!menuTopo.classList.contains('aberto')));
+  botaoLista.addEventListener('click', () => {
+    if (pelaPassagem) { pelaPassagem = false; return; }
+    lista(botaoLista.getAttribute('aria-expanded') !== 'true');
+  });
+  grupo.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || !largo.matches) return; clearTimeout(espera); if (botaoLista.getAttribute('aria-expanded') !== 'true') { pelaPassagem = true; lista(true); } });
+  grupo.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse' || !largo.matches) return; pelaPassagem = false; espera = setTimeout(() => lista(false), 220); });
+  grupo.addEventListener('focusout', e => { if (largo.matches && e.relatedTarget && !grupo.contains(e.relatedTarget)) lista(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.topo')) fechar(); });
+  menuTopo.addEventListener('click', e => { if (e.target.closest('a')) fechar(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (botaoLista.getAttribute('aria-expanded') === 'true') { lista(false); botaoLista.focus(); }
+    else if (menuTopo.classList.contains('aberto')) { gaveta(false); botaoMenu.focus(); }
+  });
+  largo.addEventListener('change', fechar);
+}
+
 // Frase de entrada: sai sozinha depois da última palavra, ou na hora se a pessoa clicar, rolar ou usar o teclado
 const raiz = document.documentElement;
 if (raiz.classList.contains('entrando')) {
@@ -38,6 +64,18 @@ for (const lista of document.querySelectorAll('[role=tablist]')) {
     abrir(novo); botoes[novo].focus();
   });
 }
+
+// Link do menu para uma área: abre a aba certa
+const abrirArea = () => {
+  const area = /^#area-\w+$/.test(location.hash) && document.querySelector(location.hash);
+  if (!area) return;
+  document.getElementById(area.getAttribute('aria-labelledby'))?.click();
+  document.getElementById('recursos').scrollIntoView();
+};
+addEventListener('hashchange', abrirArea);
+addEventListener('load', () => setTimeout(abrirArea));
+// Clicar de novo no mesmo link não muda o endereço, então abre por aqui
+document.addEventListener('click', e => { const a = e.target.closest('a[href*="#area-"]'); if (a && a.hash === location.hash && a.pathname === location.pathname) { e.preventDefault(); abrirArea(); } });
 
 // Celular: o botão fixo some enquanto o da abertura ou o do final está na tela
 const fixo = document.querySelector('.zap-fixo');
@@ -107,9 +145,9 @@ if (fluxo) {
 }
 
 // Financeiro: cada quadro se monta quando aparece, e os valores contam até o total
-const financeiro = document.querySelector('.financeiro');
-if (financeiro) {
-  const quadros = [...financeiro.querySelectorAll('.quadro')], menu = [...financeiro.querySelectorAll('.fita-menu button')];
+const quadros = [...document.querySelectorAll('.quadro')];
+if (quadros.length) {
+  const financeiro = document.querySelector('.financeiro'), menu = [...document.querySelectorAll('.fita-menu button')];
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reais = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const somar = b => {
@@ -128,10 +166,11 @@ if (financeiro) {
       olhoQuadros.unobserve(e.target);
       e.target.classList.add('visto');
       e.target.querySelectorAll('[data-conta]').forEach(somar);
-    }), { threshold: .4 });
+    }), { threshold: .3 });
     quadros.forEach(q => olhoQuadros.observe(q));
   }
-  // Menu dos quadros: marca o atual e leva até o escolhido
+  // Menu dos quadros, na página inicial: marca o atual e leva até o escolhido
+  if (financeiro) {
   const atual = new IntersectionObserver(lista => lista.forEach(e => {
     if (!e.isIntersecting) return;
     menu.forEach((b, i) => i === quadros.indexOf(e.target) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
@@ -141,4 +180,21 @@ if (financeiro) {
     const r = financeiro.getBoundingClientRect(), curso = r.height - innerHeight;
     scrollTo({ top: r.top + scrollY + curso * (.06 + i * .22), behavior: parado ? 'instant' : 'smooth' });
   }));
+  }
+}
+
+// Faixa dos recursos: o texto corre pela onda conforme a rolagem
+const faixa = document.querySelector('.faixa');
+if (faixa && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const trilho = faixa.querySelector('textPath');
+  let pedido = 0;
+  const correr = () => {
+    pedido = 0;
+    const r = faixa.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
+    trilho.setAttribute('startOffset', Math.round(260 - 1500 * Math.min(1, Math.max(0, p))));
+  };
+  const pedir = () => { pedido ||= requestAnimationFrame(correr); };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { addEventListener('scroll', pedir, { passive: true }); pedir(); } else removeEventListener('scroll', pedir);
+  }).observe(faixa);
 }

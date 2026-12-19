@@ -1,6 +1,6 @@
 <?php
 /**
- * Ativação do plugin.
+ * Ativação e atualização do plugin.
  *
  * @package AvanteSite
  */
@@ -10,34 +10,61 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Cria a página em rascunho e avisa o que falta. Não muda a página inicial do site.
+ * Cria as páginas em rascunho e avisa o que falta. Não muda a página inicial do site.
  */
 class AVS_Activator {
 
-	const OPTION = 'avs_page_id';
-	const NOTICE = 'avs_activated_notice';
+	/** Página inicial criada pela versão 1.0.0. */
+	const OPTION  = 'avs_page_id';
+	const PAGES   = 'avs_pages';
+	const VERSION = 'avs_version';
+	const NOTICE  = 'avs_activated_notice';
 
 	/**
-	 * Cria a página com o shortcode, se ainda não existir.
+	 * Cria as páginas que faltam. As que já existem não são alteradas.
 	 */
 	public static function activate() {
-		$page = get_post( (int) get_option( self::OPTION ) );
-		if ( ! $page || 'page' !== $page->post_type || 'trash' === $page->post_status ) {
-			$id = wp_insert_post(
+		update_option( self::VERSION, AVS_VERSION, false );
+
+		$ids = (array) get_option( self::PAGES, array() );
+		if ( empty( $ids['inicio'] ) ) {
+			$ids['inicio'] = (int) get_option( self::OPTION );
+		}
+
+		foreach ( AVS_Page::pages() as $key => $title ) {
+			$page = empty( $ids[ $key ] ) ? null : get_post( (int) $ids[ $key ] );
+			if ( $page && 'page' === $page->post_type && 'trash' !== $page->post_status ) {
+				continue;
+			}
+			$start = 'inicio' === $key;
+			$id    = wp_insert_post(
 				array(
 					'post_type'      => 'page',
 					'post_status'    => 'draft',
-					'post_title'     => 'Avante ERP',
-					'post_content'   => '[' . AVS_SHORTCODE . ']',
+					'post_title'     => $title,
+					'post_name'      => $start ? 'avante-erp' : $key,
+					'post_content'   => $start ? '[' . AVS_SHORTCODE . ']' : '[' . AVS_SHORTCODE . ' pagina="' . $key . '"]',
 					'comment_status' => 'closed',
 					'ping_status'    => 'closed',
 				)
 			);
 			if ( $id && ! is_wp_error( $id ) ) {
-				update_option( self::OPTION, (int) $id, false );
+				$ids[ $key ] = (int) $id;
 			}
 		}
+
+		update_option( self::PAGES, $ids, false );
+		update_option( self::OPTION, (int) $ids['inicio'], false );
 		set_transient( self::NOTICE, 1, 5 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Ao trocar os arquivos por uma versão nova, o WordPress não chama a ativação.
+	 */
+	public static function upgrade() {
+		if ( AVS_VERSION !== get_option( self::VERSION ) && ! wp_doing_ajax() && current_user_can( 'activate_plugins' ) ) {
+			self::activate();
+		}
 	}
 
 	/**
@@ -53,9 +80,9 @@ class AVS_Activator {
 			return;
 		}
 		printf(
-			'<div class="notice notice-success is-dismissible"><p><strong>Avante ERP - Site:</strong> a página foi criada em rascunho e o site atual não mudou. <a href="%1$s">Ver prévia</a>. Para colocar no ar: <a href="%2$s">publique a página</a> e escolha-a como página inicial em <a href="%3$s">Configurações &rsaquo; Leitura</a>.</p></div>',
+			'<div class="notice notice-success is-dismissible"><p><strong>Avante ERP - Site:</strong> as páginas novas foram criadas em rascunho e o site atual não mudou. <a href="%1$s">Ver prévia</a>. Para colocar no ar: <a href="%2$s">publique as páginas</a> e escolha "Avante ERP" como página inicial em <a href="%3$s">Configurações &rsaquo; Leitura</a>.</p></div>',
 			esc_url( get_preview_post_link( $id ) ),
-			esc_url( get_edit_post_link( $id ) ),
+			esc_url( admin_url( 'edit.php?post_type=page&post_status=draft' ) ),
 			esc_url( admin_url( 'options-reading.php' ) )
 		);
 	}

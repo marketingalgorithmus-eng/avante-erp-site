@@ -1,0 +1,258 @@
+{
+ "tela-orcamentos": [
+  1200,
+  750
+ ],
+ "tela-orcamentos-grande": [
+  2160,
+  1350
+ ],
+ "tela-producao": [
+  1200,
+  750
+ ],
+ "tela-producao-grande": [
+  2160,
+  1350
+ ],
+ "tela-relatorios": [
+  1200,
+  750
+ ],
+ "tela-relatorios-grande": [
+  2160,
+  1350
+ ],
+ "tela-vendas": [
+  900,
+  690
+ ],
+ "tela-vendas-grande": [
+  1600,
+  1227
+ ],
+ "tela-perdas": [
+  900,
+  690
+ ],
+ "tela-perdas-grande": [
+  1600,
+  1227
+ ],
+ "tela-contagem": [
+  900,
+  690
+ ],
+ "tela-contagem-grande": [
+  1600,
+  1227
+ ],
+ "tela-fluxo": [
+  900,
+  690
+ ],
+ "tela-fluxo-grande": [
+  1600,
+  1227
+ ],
+ "tela-cartoes": [
+  900,
+  690
+ ],
+ "tela-cartoes-grande": [
+  1600,
+  1227
+ ],
+ "janela-contagem": [
+  800,
+  727
+ ],
+ "janela-contagem-grande": [
+  1275,
+  1159
+ ],
+ "janela-prod": [
+  800,
+  589
+ ],
+ "janela-prod-grande": [
+  1400,
+  1030
+ ],
+ "janela-dre-tabela": [
+  700,
+  1167
+ ],
+ "janela-fluxo-previsto": [
+  685,
+  954
+ ],
+ "janela-acesso": [
+  800,
+  787
+ ],
+ "janela-acesso-grande": [
+  1275,
+  1254
+ ],
+ "tela-estoque-celular": [
+  720,
+  1403
+ ],
+ "tela-conciliacao-celular": [
+  720,
+  1403
+ ],
+ "tela-vendas-celular": [
+  720,
+  1403
+ ],
+ "tela-perdas-celular": [
+  720,
+  1403
+ ],
+ "tela-contagem-celular": [
+  720,
+  1403
+ ],
+ "tela-fluxo-celular": [
+  720,
+  1403
+ ],
+ "tela-cartoes-celular": [
+  720,
+  1403
+ ],
+ "tela-equipe-celular": [
+  1200,
+  920
+ ],
+ "tela-estoque": [
+  1200,
+  750
+ ],
+ "tela-estoque-grande": [
+  2160,
+  1350
+ ],
+ "tela-conciliacao": [
+  1200,
+  750
+ ],
+ "tela-conciliacao-grande": [
+  2160,
+  1350
+ ],
+ "tela-equipe": [
+  1200,
+  750
+ ],
+ "tela-equipe-grande": [
+  2160,
+  1350
+ ],
+ "tela-clientes": [
+  900,
+  690
+ ],
+ "tela-clientes-grande": [
+  1600,
+  1227
+ ],
+ "tela-custo-medio": [
+  900,
+  690
+ ],
+ "tela-custo-medio-grande": [
+  1600,
+  1227
+ ],
+ "tela-contas": [
+  900,
+  690
+ ],
+ "tela-contas-grande": [
+  1600,
+  1227
+ ],
+ "tela-maquininhas": [
+  900,
+  690
+ ],
+ "tela-maquininhas-grande": [
+  1600,
+  1227
+ ],
+ "tela-radar": [
+  900,
+  690
+ ],
+ "tela-radar-grande": [
+  1600,
+  1227
+ ],
+ "janela-orc": [
+  800,
+  787
+ ],
+ "janela-orc-grande": [
+  1275,
+  1254
+ ],
+ "janela-mapa": [
+  900,
+  617
+ ],
+ "janela-mapa-grande": [
+  1812,
+  1242
+ ],
+ "janela-analise-grafico": [
+  800,
+  489
+ ],
+ "janela-analise-grafico-grande": [
+  1395,
+  852
+ ],
+ "janela-auto": [
+  800,
+  787
+ ],
+ "janela-auto-grande": [
+  1275,
+  1254
+ ],
+ "tela-orcamentos-celular": [
+  720,
+  1403
+ ],
+ "tela-producao-celular": [
+  720,
+  1403
+ ],
+ "tela-relatorios-celular": [
+  720,
+  1403
+ ],
+ "tela-clientes-celular": [
+  720,
+  1403
+ ],
+ "tela-custo-medio-celular": [
+  720,
+  1403
+ ],
+ "tela-contas-celular": [
+  720,
+  1403
+ ],
+ "tela-maquininhas-celular": [
+  720,
+  1403
+ ],
+ "tela-radar-celular": [
+  720,
+  1403
+ ]
+}

@@ -25,6 +25,82 @@ class AVS_Page {
 	}
 
 	/**
+	 * Páginas do site: nome do arquivo em templates/ e título.
+	 *
+	 * @return string[]
+	 */
+	public static function pages() {
+		static $pages = null;
+		if ( null === $pages ) {
+			$pages = require AVS_PATH . 'includes/pages.php';
+		}
+		return $pages;
+	}
+
+	/**
+	 * Página do WordPress que mostra este template, se a pessoa puder vê-la.
+	 *
+	 * @param string $key Nome do template.
+	 * @return WP_Post|null
+	 */
+	private static function post( $key ) {
+		static $posts = null;
+		if ( null === $posts ) {
+			$posts = array();
+			$ids   = array_filter( array_map( 'intval', (array) get_option( AVS_Activator::PAGES, array() ) ) );
+			$found = $ids ? get_posts(
+				array(
+					'post_type'   => 'page',
+					'post_status' => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+					'include'     => array_values( $ids ),
+				)
+			) : array();
+			foreach ( $found as $page ) {
+				if ( 'publish' === $page->post_status || current_user_can( 'edit_post', $page->ID ) ) {
+					$posts[ array_search( $page->ID, $ids, true ) ] = $page;
+				}
+			}
+		}
+		return isset( $posts[ $key ] ) ? $posts[ $key ] : null;
+	}
+
+	/**
+	 * A página já pode ser vista por quem está no site?
+	 *
+	 * @param string $key Nome do template.
+	 * @return bool
+	 */
+	public static function has( $key ) {
+		return null !== self::post( $key );
+	}
+
+	/**
+	 * Endereço de uma página do site. Rascunhos abrem em prévia para quem pode editar.
+	 *
+	 * @param string $key Nome do template.
+	 * @return string
+	 */
+	public static function url( $key ) {
+		$page = self::post( $key );
+		if ( ! $page ) {
+			return home_url( '/' );
+		}
+		return 'publish' === $page->post_status ? get_permalink( $page ) : get_preview_post_link( $page );
+	}
+
+	/**
+	 * Template pedido no shortcode da página atual.
+	 *
+	 * @return string
+	 */
+	private static function current() {
+		preg_match_all( '/' . get_shortcode_regex( array( AVS_SHORTCODE ) ) . '/', get_queried_object()->post_content, $found );
+		$atts = isset( $found[3][0] ) ? shortcode_parse_atts( $found[3][0] ) : array();
+		$key  = is_array( $atts ) && isset( $atts['pagina'] ) ? $atts['pagina'] : 'inicio';
+		return array_key_exists( $key, self::pages() ) ? $key : 'inicio';
+	}
+
+	/**
 	 * A requisição atual é de uma página com o shortcode?
 	 *
 	 * @return bool
@@ -107,6 +183,6 @@ class AVS_Page {
 		remove_action( 'wp_head', '_block_template_viewport_meta_tag', 0 );
 		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_block_template_skip_link' );
 		remove_action( 'wp_footer', 'the_block_template_skip_link' );
-		return AVS_PATH . 'templates/site.php';
+		return AVS_PATH . 'templates/' . self::current() . '.php';
 	}
 }
